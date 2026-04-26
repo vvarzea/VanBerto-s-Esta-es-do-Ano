@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VanBerto's — As Estações do Ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100vh;overscroll-behavior:none;user-select:none;-webkit-user-select:none;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:linear-gradient(160deg,#e0f7fa 0%,#f0fff4 40%,#fffde7 70%,#fce4ec 100%);
+  min-height:100vh;overflow-x:hidden;touch-action:pan-y;
+}
+
+/* ── FLOATING BITS ── */
+.floater{position:fixed;font-size:2.4rem;opacity:.4;pointer-events:none;animation:floatAcross linear infinite;z-index:0;}
+@keyframes floatAcross{from{transform:translateX(-180px)}to{transform:translateX(calc(100vw + 180px))}}
+
+/* ── HEADER ── */
+header{
+  background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:3px solid rgba(255,255,255,.95);padding:.6rem 1rem .5rem;text-align:center;
+  position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,.07);
+}
+header h1{font-family:'Fredoka One',cursive;font-size:clamp(1.3rem,4vw,2rem);color:#2A2A40;display:flex;align-items:center;justify-content:center;gap:.35rem;}
+header p{font-size:clamp(.75rem,2vw,.95rem);color:#555;font-weight:800;margin-top:.1rem;}
+.hd-robot{height:clamp(28px,4.5vw,40px);width:auto;filter:drop-shadow(0 0 6px #7dd3fc);animation:vbFloat 3s ease-in-out infinite;}
+@keyframes vbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* ── SCORE BAR ── */
+.score-bar{
+  display:flex;justify-content:center;align-items:center;gap:1.4rem;
+  background:rgba(255,255,255,.7);border-radius:50px;padding:.4rem 1.5rem;
+  margin:.5rem auto 0;width:fit-content;
+  font-family:'Fredoka One',cursive;font-size:1rem;color:#444;
+  border:2px solid rgba(255,255,255,.9);
+}
+.score-num{font-size:1.2rem;color:#0ABFA0;}
+.score-err{color:#FF6B6B;}
+
+/* ── MAIN ── */
+main{display:flex;flex-direction:column;align-items:center;gap:.8rem;padding:.8rem .5rem 7rem;position:relative;z-index:1;}
+
+/* ── SEASONS GRID ── */
+.seasons-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;width:100%;max-width:780px;}
+
+/* ── SEASON ZONE ── */
+.season-zone{
+  border-radius:22px;border:3px solid;padding:.6rem .6rem .7rem;
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  min-height:190px;transition:box-shadow .25s,transform .2s;
+}
+.sz-inverno  {background:linear-gradient(160deg,#e8f4fd,#d6eaf8);border-color:#3B82F6;}
+.sz-primavera{background:linear-gradient(160deg,#eafaf1,#d5f5e3);border-color:#22c55e;}
+.sz-verao    {background:linear-gradient(160deg,#fef9e7,#fdebd0);border-color:#f59e0b;}
+.sz-outono   {background:linear-gradient(160deg,#fef0e7,#fde3cc);border-color:#D97706;}
+
+.season-zone.drag-over{transform:scale(1.03);box-shadow:0 0 0 4px rgba(255,200,0,.7),0 8px 28px rgba(0,0,0,.15);}
+.season-zone.correct-flash{animation:correctFlash .5s ease;}
+.season-zone.wrong-flash  {animation:wrongFlash   .5s ease;}
+@keyframes correctFlash{0%,100%{filter:none}45%{filter:brightness(1.3) saturate(1.5)}}
+@keyframes wrongFlash  {0%,100%{filter:none}45%{filter:hue-rotate(170deg) brightness(.9)}}
+
+.sz-header{display:flex;align-items:center;gap:.4rem;width:100%;}
+.sz-icon {font-size:1.8rem;}
+.sz-title{font-family:'Fredoka One',cursive;font-size:clamp(.95rem,2.8vw,1.2rem);}
+.sz-inverno   .sz-title{color:#1D4ED8;}
+.sz-primavera .sz-title{color:#15803D;}
+.sz-verao     .sz-title{color:#B45309;}
+.sz-outono    .sz-title{color:#92400E;}
+.sz-count{margin-left:auto;font-size:.78rem;font-weight:900;opacity:.6;}
+
+.sz-cards{
+  display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;
+  width:100%;min-height:75px;padding:.25rem;
+  border-radius:12px;border:2px dashed rgba(0,0,0,.12);
+  background:rgba(255,255,255,.38);transition:background .2s;
+}
+.season-zone.drag-over .sz-cards{background:rgba(255,255,255,.68);}
+
+/* ── PLACED CARD ── */
+.placed-card{
+  background:white;border:2.5px solid #0f172a;border-radius:12px;
+  padding:.3rem .45rem;display:flex;flex-direction:column;align-items:center;gap:.1rem;
+  box-shadow:3px 3px 0 #0f172a;font-size:.72rem;font-weight:900;color:#1e293b;
+  min-width:60px;text-align:center;animation:cardPop .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes cardPop{from{transform:scale(0) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+.placed-card .pc-icon{font-size:clamp(2rem,6vw,3rem);line-height:1;}
+
+/* ── BANK ── */
+.bank-wrap{width:100%;max-width:780px;}
+.bank-label{text-align:center;font-size:.8rem;font-weight:900;color:#666;letter-spacing:.3px;margin-bottom:.4rem;}
+.bank{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;
+  padding:.75rem .5rem;
+  background:rgba(255,255,255,.55);border-radius:20px;
+  border:2px solid rgba(255,255,255,.85);backdrop-filter:blur(8px);
+  min-height:68px;
+}
+
+/* ── DRAGGABLE CARD ── */
+.card{
+  background:white;border:3px solid #0f172a;border-radius:16px;
+  padding:.6rem .65rem;display:flex;flex-direction:column;align-items:center;gap:.25rem;
+  cursor:grab;box-shadow:4px 4px 0 #0f172a;
+  transition:transform .15s,opacity .2s;
+  min-width:78px;touch-action:none;
+}
+.card:active{cursor:grabbing;}
+.card.ghost{
+  position:fixed;pointer-events:none;z-index:500;
+  transform:rotate(5deg) scale(1.1);box-shadow:6px 8px 0 #0f172a;opacity:.93;
+}
+.card.wrong-shake{animation:wrongShake .5s ease;}
+@keyframes wrongShake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.card-icon{font-size:2rem;line-height:1;pointer-events:none;}
+.card-name{font-size:clamp(.85rem,2.5vw,1.05rem);font-weight:900;text-align:center;color:#1e293b;pointer-events:none;line-height:1.2;}
+
+/* ── ROBOT ── */
+.robot-wrap{position:fixed;bottom:1rem;right:.8rem;z-index:300;display:flex;flex-direction:column;align-items:center;gap:0;}
+.bubble{
+  --bc:#dcebff;background:linear-gradient(135deg,var(--bc),#fff);
+  border:3px solid #0f172a;outline:2px solid #1e293b;outline-offset:-4px;
+  border-radius:20px;padding:9px 11px 7px;box-shadow:4px 4px 0 #0f172a;
+  font-family:"Comic Sans MS","Trebuchet MS",sans-serif;
+  font-size:clamp(.72rem,2vw,.9rem);font-weight:bold;color:#0f172a;
+  max-width:170px;min-width:120px;text-align:center;pointer-events:none;
+  position:relative;opacity:0;transform:translateY(8px) scale(.88);
+  transition:opacity .38s,transform .38s cubic-bezier(.34,1.56,.64,1);
+  margin-bottom:6px;
+}
+.bubble::after{
+  content:"";position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);
+  border-left:10px solid transparent;border-right:10px solid transparent;
+  border-top:16px solid #0f172a;
+}
+.bubble::before{
+  content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);
+  border-left:8px solid transparent;border-right:8px solid transparent;
+  border-top:13px solid var(--bc);z-index:1;
+}
+.bubble.show{opacity:1;transform:translateY(0) scale(1);}
+#robot-svg{width:clamp(65px,11vw,100px);cursor:pointer;flex-shrink:0;animation:vbFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 10px #7dd3fc);}
+#robot-svg.bounce{animation:robotPop .65s cubic-bezier(.34,1.56,.64,1),vbFloat 3s ease-in-out .65s infinite;}
+.vb-eyelid{transform-origin:40px 23px;animation:vbBlink 5s ease-in-out infinite;}
+#vb-arm{transform-origin:65px 37px;animation:waveVB 1.5s ease-in-out infinite;}
+@keyframes vbBlink{0%,90%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+@keyframes waveVB{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(-18deg)}}
+@keyframes robotPop{0%,100%{transform:translateY(0)}30%{transform:translateY(-18px) rotate(-6deg)}70%{transform:translateY(-8px) rotate(5deg)}}
+
+/* ── CONFETTI ── */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+/* ── WIN OVERLAY ── */
+#win-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,30,.75);z-index:800;justify-content:center;align-items:center;}
+#win-overlay.show{display:flex;}
+.win-card{background:white;border-radius:28px;padding:2rem 1.5rem;text-align:center;max-width:420px;width:94%;animation:popIn .6s cubic-bezier(.34,1.56,.64,1) both;box-shadow:0 24px 80px rgba(0,0,0,.3);}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.win-stars{font-size:2.6rem;letter-spacing:.4rem;margin-bottom:.3rem;}
+.win-title{font-family:'Fredoka One',cursive;font-size:2.2rem;color:#F4A020;margin:.2rem 0;}
+.win-sub{font-size:.92rem;font-weight:800;color:#555;margin-bottom:.8rem;}
+.win-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0;}
+.win-pill{border-radius:14px;padding:.5rem .7rem;font-family:'Fredoka One',cursive;font-size:.9rem;}
+.win-pill.sz-inverno  {background:#dbeafe;color:#1D4ED8;}
+.win-pill.sz-primavera{background:#dcfce7;color:#15803D;}
+.win-pill.sz-verao    {background:#fef3c7;color:#B45309;}
+.win-pill.sz-outono   {background:#ffedd5;color:#92400E;}
+.btn-replay{margin-top:.6rem;background:linear-gradient(135deg,#22c55e,#3B82F6);color:white;border:none;border-radius:50px;padding:.85rem 2.4rem;font-family:'Fredoka One',cursive;font-size:1.15rem;cursor:pointer;box-shadow:0 6px 22px rgba(34,197,94,.4);transition:transform .2s;}
+.btn-replay:hover{transform:translateY(-3px);}
+
+.signature{width:100%;text-align:center;font-size:.7rem;color:#bbb;font-weight:700;padding-top:.2rem;letter-spacing:.5px;}
+
+/* ── PROGRESS BAR ── */
+.sz-progress{width:100%;height:7px;background:rgba(0,0,0,.1);border-radius:50px;overflow:hidden;margin-top:.1rem;}
+.sz-progress-fill{height:100%;width:0%;border-radius:50px;transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.sz-inverno   .sz-progress-fill{background:linear-gradient(90deg,#3B82F6,#93c5fd);}
+.sz-primavera .sz-progress-fill{background:linear-gradient(90deg,#22c55e,#86efac);}
+.sz-verao     .sz-progress-fill{background:linear-gradient(90deg,#f59e0b,#fcd34d);}
+.sz-outono    .sz-progress-fill{background:linear-gradient(90deg,#D97706,#fbbf24);}
+
+@media(max-width:480px){
+  .seasons-grid{gap:.45rem;}
+  .season-zone{padding:.45rem .4rem .5rem;min-height:155px;}
+  .card{min-width:68px;padding:.5rem .5rem;}
+  .card-icon{font-size:1.75rem;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+<div class="floater" style="top:6%;animation-duration:34s;animation-delay:-5s">🌸</div>
+<div class="floater" style="top:18%;font-size:2rem;animation-duration:46s;animation-delay:-20s">❄️</div>
+<div class="floater" style="top:3%;font-size:3rem;animation-duration:52s;animation-delay:-32s">☀️</div>
+<div class="floater" style="top:30%;font-size:2.2rem;animation-duration:40s;animation-delay:-14s">🍂</div>
+
+<header>
+  <h1>
+    <svg class="hd-robot" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="hbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient>
+        <linearGradient id="hvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+      </defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.28)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#hbg)"/>
+      <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#hbg)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#hvg)"/>
+      <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+      <circle cx="34.2" cy="21.5" r="1" fill="white" opacity="0.8"/><circle cx="48.2" cy="21.5" r="1" fill="white" opacity="0.8"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+      <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+      <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+    </svg>
+    VanBerto's — Estações do Ano
+  </h1>
+  <p>Arrasta cada carta para a estação certa! 🌍</p>
+  <div class="score-bar">
+    <span>✅ <span class="score-num" id="score-ok">0</span>/16</span>
+    <span>❌ <span class="score-num score-err" id="score-err">0</span></span>
+  </div>
+</header>
+
+<main>
+  <div class="seasons-grid">
+
+    <div class="season-zone sz-inverno" id="zone-inverno" data-season="inverno">
+      <div class="sz-header">
+        <span class="sz-icon">❄️</span>
+        <span class="sz-title">Inverno</span>
+        <span class="sz-count" id="cnt-inverno">0/4</span>
+      </div>
+      <div class="sz-progress"><div class="sz-progress-fill" id="prog-inverno"></div></div>
+      <div class="sz-cards" id="cards-inverno"></div>
+    </div>
+
+    <div class="season-zone sz-primavera" id="zone-primavera" data-season="primavera">
+      <div class="sz-header">
+        <span class="sz-icon">🌸</span>
+        <span class="sz-title">Primavera</span>
+        <span class="sz-count" id="cnt-primavera">0/4</span>
+      </div>
+      <div class="sz-progress"><div class="sz-progress-fill" id="prog-primavera"></div></div>
+      <div class="sz-cards" id="cards-primavera"></div>
+    </div>
+
+    <div class="season-zone sz-verao" id="zone-verao" data-season="verao">
+      <div class="sz-header">
+        <span class="sz-icon">☀️</span>
+        <span class="sz-title">Verão</span>
+        <span class="sz-count" id="cnt-verao">0/4</span>
+      </div>
+      <div class="sz-progress"><div class="sz-progress-fill" id="prog-verao"></div></div>
+      <div class="sz-cards" id="cards-verao"></div>
+    </div>
+
+    <div class="season-zone sz-outono" id="zone-outono" data-season="outono">
+      <div class="sz-header">
+        <span class="sz-icon">🍂</span>
+        <span class="sz-title">Outono</span>
+        <span class="sz-count" id="cnt-outono">0/4</span>
+      </div>
+      <div class="sz-progress"><div class="sz-progress-fill" id="prog-outono"></div></div>
+      <div class="sz-cards" id="cards-outono"></div>
+    </div>
+
+  </div>
+
+  <div class="bank-wrap">
+    <div class="bank-label">Arrasta cada carta para a estação certa ↑</div>
+    <div class="bank" id="bank"></div>
+  </div>
+
+  <p class="signature">© Professora Vanda Várzea</p>
+</main>
+
+<!-- Robot -->
+<div class="robot-wrap">
+  <div class="bubble" id="bubble">Olá! 😊</div>
+  <svg id="robot-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient>
+      <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+    </defs>
+    <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.35)"/>
+    <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bodyGrad)"/>
+    <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+    <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bodyGrad)"/>
+    <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#visorGrad)"/>
+    <rect class="vb-eyelid" x="26" y="15" width="28" height="16" rx="8" fill="#e5f2ff" opacity="0.9"/>
+    <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+    <circle cx="34.2" cy="21.5" r="1" fill="white" opacity="0.8"/><circle cx="48.2" cy="21.5" r="1" fill="white" opacity="0.8"/>
+    <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+    <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+    <rect id="vb-arm" x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+    <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+  </svg>
+</div>
+
+<!-- Win -->
+<div id="win-overlay">
+  <div class="win-card">
+    <div class="win-stars" id="win-stars">⭐⭐⭐</div>
+    <div class="win-title">Parabéns! 🎉</div>
+    <div class="win-sub" id="win-sub">Sabes muito bem as estações do ano!</div>
+    <div class="win-grid" id="win-grid"></div>
+    <button class="btn-replay" id="btn-replay">Jogar outra vez! 🔄</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const ALL_CARDS = [
+  {id:'neve',       season:'inverno',   icon:'❄️',  name:'Cai neve'},
+  {id:'cachecol',   season:'inverno',   icon:'🧣',  name:'Pôr o cachecol'},
+  {id:'lareira',    season:'inverno',   icon:'🔥',  name:'Sentar à lareira'},
+  {id:'boneco-neve', season:'inverno',   icon:'⛄',  name:'Fazer boneco de neve'},
+  {id:'flores',     season:'primavera', icon:'🌸',  name:'Flores a desabrochar'},
+  {id:'borboletas', season:'primavera', icon:'🦋',  name:'Aparecem borboletas'},
+  {id:'chuva-p',    season:'primavera', icon:'🌦️', name:'Chuva morna'},
+  {id:'jardim',     season:'primavera', icon:'🌱',  name:'Plantar o jardim'},
+  {id:'sol',        season:'verao',     icon:'☀️',  name:'Sol muito forte'},
+  {id:'praia',      season:'verao',     icon:'🏖️', name:'Ir à praia'},
+  {id:'gelado',     season:'verao',     icon:'🍦',  name:'Comer um gelado'},
+  {id:'banho-mar',  season:'verao',     icon:'🌊',  name:'Mergulhar no mar'},
+  {id:'folhas',     season:'outono',    icon:'🍂',  name:'Folhas caem'},
+  {id:'halloween',  season:'outono',    icon:'🎃',  name:'Festa de Halloween'},
+  {id:'castanhas',  season:'outono',    icon:'🌰',  name:'Assar castanhas'},
+  {id:'chuva-o',    season:'outono',    icon:'🌧️', name:'Chuva fria'},
+];
+
+const SEASON_NAMES = {inverno:'Inverno', primavera:'Primavera', verao:'Verão', outono:'Outono'};
+const OK   = ['Muito bem! ⭐','Correto! 🎉','Fantástico! 🚀','Excelente! 💛','Boa! 🌟'];
+const ERR  = ['Tenta outra estação! 💪','Hmm, não é aí! 🤔','Não desistas! 🤗','Força! 🌈'];
+const IDLE = ['Onde vai esta carta? 🌍','Que estação é esta? 🤔','Consegues! 🌟','Vamos lá! 💪'];
+
+let scoreOk=0, scoreErr=0;
+const seasonCounts={inverno:0,primavera:0,verao:0,outono:0};
+let bubT=null, idleT=null;
+
+/* ══ AUDIO ══ */
+let ACX=null;
+function ensureAudio(){if(!ACX)ACX=new(window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume();}
+function tone(f,tp,t,d,v){try{const o=ACX.createOscillator(),g=ACX.createGain();o.connect(g);g.connect(ACX.destination);o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,ACX.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ACX.currentTime+t+d);o.start(ACX.currentTime+t);o.stop(ACX.currentTime+t+d+.01);}catch(e){}}
+const sndOk =()=>{ensureAudio();[[523,.08],[659,.18],[784,.28]].forEach(([f,t])=>tone(f,'sine',t,.4,.28));};
+const sndErr=()=>{ensureAudio();tone(180,'sawtooth',0,.3,.18);};
+const sndWin=()=>{ensureAudio();[[523,.08],[659,.18],[784,.28],[1047,.4],[1318,.54]].forEach(([f,t])=>tone(f,'triangle',t,.5,.28));};
+
+/* ══ SPEECH ══ */
+function say(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-PT';u.rate=.88;u.pitch=1.1;speechSynthesis.speak(u);}catch(e){}}
+
+/* ══ BUBBLE ══ */
+function bub(msg,speak=true,type='normal'){
+  clearTimeout(bubT);
+  const el=document.getElementById('bubble'),rb=document.getElementById('robot-svg');
+  el.style.setProperty('--bc',{happy:'#dcfce7',sad:'#fee2e2',normal:'#dcebff'}[type]||'#dcebff');
+  el.textContent=msg;el.classList.add('show');
+  rb.classList.remove('bounce');void rb.offsetWidth;rb.classList.add('bounce');
+  if(speak){const c=msg.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27FF]/gu,'').trim();if(c)say(c);}
+  bubT=setTimeout(()=>el.classList.remove('show'),3800);
+}
+function sched(){clearTimeout(idleT);idleT=setTimeout(()=>{bub(IDLE[~~(Math.random()*IDLE.length)],false);sched();},10000);}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+
+/* ══ CONFETTI ══ */
+const CV=document.getElementById('confetti'),CTX=CV.getContext('2d');
+let pts=[],raf=null;
+const CLR=['#22c55e','#3B82F6','#f59e0b','#D97706','#F472B6','#34D399','#FBBF24'];
+function resize(){CV.width=innerWidth;CV.height=innerHeight;}
+window.addEventListener('resize',resize);resize();
+function burst(x,y,n=24){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*6+2;pts.push({x,y,vx:Math.cos(a)*s*1.4,vy:Math.sin(a)*s-4,w:Math.random()*9+4,h:Math.random()*6+3,color:CLR[~~(Math.random()*CLR.length)],rot:Math.random()*360,rv:(Math.random()-.5)*12,life:1});}if(!raf)drawC();}
+function fullBurst(){for(let i=0;i<8;i++)setTimeout(()=>burst(Math.random()*CV.width,Math.random()*CV.height*.4,36),i*150);}
+function drawC(){CTX.clearRect(0,0,CV.width,CV.height);pts=pts.filter(p=>p.life>.01);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.32;p.rot+=p.rv;p.life-=.016;CTX.save();CTX.translate(p.x,p.y);CTX.rotate(p.rot*Math.PI/180);CTX.globalAlpha=p.life;CTX.fillStyle=p.color;CTX.fillRect(-p.w/2,-p.h/2,p.w,p.h);CTX.restore();});raf=pts.length?requestAnimationFrame(drawC):null;}
+
+/* ══ DRAG & DROP ══ */
+let ghost=null,src=null,srcCard=null,ox=0,oy=0;
+
+function mkCard(card){
+  const d=document.createElement('div');
+  d.className='card';d.dataset.id=card.id;d.dataset.season=card.season;
+  d.innerHTML=`<span class="card-icon">${card.icon}</span><div class="card-name">${card.name}</div>`;
+  d.addEventListener('mousedown',e=>{e.preventDefault();ensureAudio();say(card.name);startDrag(d,e.clientX,e.clientY,card);document.addEventListener('mousemove',onMM);document.addEventListener('mouseup',onMU);},{passive:false});
+  d.addEventListener('touchstart',e=>{e.preventDefault();ensureAudio();say(card.name);startDrag(d,e.touches[0].clientX,e.touches[0].clientY,card);document.addEventListener('touchmove',onTM,{passive:false});document.addEventListener('touchend',onTE,{passive:false});},{passive:false});
+  return d;
+}
+
+function startDrag(el,cx,cy,card){
+  src=el;srcCard=card;
+  const r=el.getBoundingClientRect();ox=cx-r.left;oy=cy-r.top;
+  ghost=el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';
+  document.body.appendChild(ghost);el.style.opacity='.2';moveG(cx,cy);sched();
+}
+function moveG(cx,cy){
+  if(!ghost)return;
+  ghost.style.left=(cx-ox)+'px';ghost.style.top=(cy-oy)+'px';
+  document.querySelectorAll('.season-zone').forEach(z=>{const r=z.getBoundingClientRect();z.classList.toggle('drag-over',cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom);});
+}
+function onMM(e){moveG(e.clientX,e.clientY);}
+function onTM(e){e.preventDefault();moveG(e.touches[0].clientX,e.touches[0].clientY);}
+function onMU(e){dropG(e.clientX,e.clientY);document.removeEventListener('mousemove',onMM);document.removeEventListener('mouseup',onMU);}
+function onTE(e){const t=e.changedTouches[0];dropG(t.clientX,t.clientY);document.removeEventListener('touchmove',onTM);document.removeEventListener('touchend',onTE);}
+
+function dropG(cx,cy){
+  if(!ghost||!src)return;
+  ghost.remove();ghost=null;
+  document.querySelectorAll('.season-zone').forEach(z=>z.classList.remove('drag-over'));
+
+  let targetZone=null;
+  document.querySelectorAll('.season-zone').forEach(z=>{const r=z.getBoundingClientRect();if(cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom)targetZone=z;});
+
+  if(targetZone){
+    const dropped=targetZone.dataset.season;
+    const correct=srcCard.season;
+    if(dropped===correct){
+      src.remove();
+      scoreOk++;
+      seasonCounts[correct]++;
+      document.getElementById('score-ok').textContent=scoreOk;
+      document.getElementById(`cnt-${correct}`).textContent=`${seasonCounts[correct]}/4`;
+      const progFill=document.getElementById(`prog-${correct}`);
+      if(progFill)progFill.style.width=(seasonCounts[correct]/4*100)+'%';
+      const pc=document.createElement('div');
+      pc.className='placed-card';
+      pc.innerHTML=`<span class="pc-icon">${srcCard.icon}</span><span>${srcCard.name}</span>`;
+      document.getElementById(`cards-${correct}`).appendChild(pc);
+      const zr=targetZone.getBoundingClientRect();
+      burst(zr.left+zr.width/2,zr.top+zr.height/2,20);
+      targetZone.classList.add('correct-flash');
+      setTimeout(()=>targetZone.classList.remove('correct-flash'),600);
+      sndOk();vib([60,40,60]);
+      bub(OK[~~(Math.random()*OK.length)],false,'happy');
+      say(`Muito bem! ${srcCard.name} é do ${SEASON_NAMES[correct]}!`);
+      if(scoreOk===16)setTimeout(winGame,700);
+    } else {
+      src.style.opacity='1';
+      src.classList.remove('wrong-shake');void src.offsetWidth;src.classList.add('wrong-shake');
+      setTimeout(()=>src.classList.remove('wrong-shake'),600);
+      scoreErr++;
+      document.getElementById('score-err').textContent=scoreErr;
+      targetZone.classList.add('wrong-flash');
+      setTimeout(()=>targetZone.classList.remove('wrong-flash'),600);
+      sndErr();vib([120]);
+      bub(ERR[~~(Math.random()*ERR.length)],true,'sad');
+    }
+  } else {
+    if(src)src.style.opacity='1';
+  }
+  src=null;srcCard=null;
+}
+
+/* ══ WIN ══ */
+function starsStr(n){return'⭐'.repeat(n)+'☆'.repeat(3-n);}
+function winGame(){
+  sndWin();vib([100,60,100,60,220]);fullBurst();
+  const stars=scoreErr===0?3:scoreErr<=4?2:1;
+  document.getElementById('win-stars').textContent=starsStr(stars);
+  document.getElementById('win-sub').textContent=stars===3?'Perfeito! Nenhum erro! 🏆':stars===2?'Muito bem! Quase perfeito! 🌟':'Boa tentativa! Pratica mais! 💪';
+  const g=document.getElementById('win-grid');g.innerHTML='';
+  [{s:'inverno',i:'❄️'},{s:'primavera',i:'🌸'},{s:'verao',i:'☀️'},{s:'outono',i:'🍂'}].forEach(({s,i})=>{
+    const d=document.createElement('div');d.className=`win-pill sz-${s}`;d.textContent=`${i} ${SEASON_NAMES[s]} ✓`;g.appendChild(d);
+  });
+  document.getElementById('win-overlay').classList.add('show');
+  say('Parabéns! Sabes muito bem as estações do ano! És incrível!');
+}
+
+function shuffle(arr){return[...arr].sort(()=>Math.random()-.5);}
+
+function init(){
+  scoreOk=0;scoreErr=0;
+  Object.keys(seasonCounts).forEach(k=>seasonCounts[k]=0);
+  document.getElementById('score-ok').textContent='0';
+  document.getElementById('score-err').textContent='0';
+  ['inverno','primavera','verao','outono'].forEach(s=>{
+    document.getElementById(`cards-${s}`).innerHTML='';
+    document.getElementById(`cnt-${s}`).textContent='0/4';
+    const pf=document.getElementById(`prog-${s}`);if(pf)pf.style.width='0%';
+  });
+  document.getElementById('win-overlay').classList.remove('show');
+  pts=[];CTX.clearRect(0,0,CV.width,CV.height);
+  const bank=document.getElementById('bank');
+  bank.querySelectorAll('.card').forEach(c=>c.remove());
+  shuffle(ALL_CARDS).forEach(card=>bank.appendChild(mkCard(card)));
+}
+
+document.getElementById('btn-replay').addEventListener('click',()=>{init();bub('Vamos jogar outra vez! 🎮',true,'happy');});
+document.getElementById('robot-svg').addEventListener('click',()=>{ensureAudio();bub(IDLE[~~(Math.random()*IDLE.length)],true);});
+
+window.addEventListener('load',()=>{
+  init();
+  setTimeout(()=>bub('Olá! Arrasta cada carta para a estação certa! 🌍',true,'happy'),600);
+  sched();
+});
+</script>
+</body>
+</html>
